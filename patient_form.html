@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    /* Custom styles for the form inputs to make them look modern and soft */
+    .custom-input {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        padding: 0.8rem 1.25rem;
+        border-radius: 10px;
+        transition: all 0.3s ease-in-out;
+    }
+    .custom-input:focus {
+        background-color: #ffffff;
+        border-color: #86b7fe;
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div class="row justify-content-center mt-4 mb-5">
+    <div class="col-md-8 col-lg-6">
+        <!-- Elevated Card with a thick primary colored top border -->
+        <div class="card border-0 shadow-lg rounded-4" style="border-top: 5px solid #0d6efd !important;">
+            <div class="card-body p-4 p-sm-5">
+                
+                <!-- Form Header -->
+                <div class="text-center mb-5">
+                    <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3" style="width: 65px; height: 65px;">
+                        <span class="fs-2">📝</span>
+                    </div>
+                    <h3 class="fw-bold text-primary mb-1">Patient Profile</h3>
+                    <p class="text-muted small">Enter the patient's details below to initialize the live monitoring session.</p>
+                </div>
+
+                <!-- Patient Form -->
+                <form method="POST">
+                    <div class="mb-4">
+                        <label class="form-label">Full Name</label>
+                        <input type="text" name="name" class="form-control custom-input" placeholder="e.g. John Doe" required>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label">Age</label>
+                            <input type="number" name="age" class="form-control custom-input" placeholder="e.g. 45" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Gender</label>
+                            <select name="gender" class="form-select custom-input" required>
+                                <option value="" disabled selected>Select Gender...</option>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Others">Others</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">Mobile Number</label>
+                        <input type="text" name="mobile" class="form-control custom-input" placeholder="e.g. +91 98765 43210" required>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <label class="form-label">Email ID</label>
+                        <input type="email" name="email" class="form-control custom-input" placeholder="e.g. patient@example.com" required>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill shadow-sm fw-bold" style="padding: 0.8rem;">
+                        Proceed to Monitor <span class="ms-2">➔</span>
+                    </button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

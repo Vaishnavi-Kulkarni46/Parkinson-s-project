@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    body { background-color: #f4f6f9; }
+    .sensor-card { background: white; border-radius: 16px; border: none; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.04); transition: 0.2s;}
+    .sensor-icon { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 12px; }
+    .icon-blue { background: #e0f0ff; color: #0d6efd; }
+    .icon-green { background: #d1e7dd; color: #198754; }
+    .icon-purple { background: #e2d9f3; color: #6f42c1; }
+    .sensor-title { color: #6c757d; font-size: 0.95rem; font-weight: 600; margin-bottom: 5px; }
+    .sensor-val { font-size: 1.4rem; font-weight: 700; color: #212529; }
+    .status-badge { display: inline-block; padding: 5px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: bold; background: #343a40; color: white; margin-top: 10px; }
+    .status-live { background: #198754; animation: pulse 1.5s infinite; }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    /* Highlight XGBoost Default Style */
+    .xgb-highlight { background: #fffbe6; border: 2px solid #ffc107; transition: all 0.3s; }
+    .xgb-text { font-size: 1.3rem; font-weight: 800; color: #d39e00; transition: color 0.3s; }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Patient Monitor: <span class="text-primary">{{ patient_name }}</span></h3>
+    <div>
+        <button id="toggleBtn" class="btn btn-warning btn-lg px-4 me-2 shadow-sm rounded-pill fw-bold text-dark" onclick="togglePrediction()">Start Monitoring</button>
+        <button class="btn btn-outline-danger btn-lg px-4 shadow-sm rounded-pill fw-bold" onclick="clearData()">Delete Data</button>
+    </div>
+</div>
+
+<!-- CURRENT SENSOR VALUES GRID -->
+<h5 class="fw-bold text-secondary mb-3">Current Sensor Values (Live)</h5>
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-5">
+    <!-- Accel -->
+    <div class="col">
+        <div class="sensor-card h-100">
+            <div class="sensor-icon icon-blue">🚀</div>
+            <div class="sensor-title">Accelerometer (X,Y,Z)</div>
+            <div class="sensor-val" id="val-accel">--</div>
+            <div class="status-badge" id="status-1">DISCONNECTED</div>
+        </div>
+    </div>
+    <!-- Gyro -->
+    <div class="col">
+        <div class="sensor-card h-100">
+            <div class="sensor-icon icon-purple">🌀</div>
+            <div class="sensor-title">Gyroscope (X,Y,Z)</div>
+            <div class="sensor-val" id="val-gyro">--</div>
+            <div class="status-badge" id="status-2">DISCONNECTED</div>
+        </div>
+    </div>
+    <!-- Vibe/EMG -->
+    <div class="col">
+        <div class="sensor-card h-100">
+            <div class="sensor-icon icon-green">⚡</div>
+            <div class="sensor-title">Vibration / EMG</div>
+            <div class="sensor-val" id="val-vibe-emg">--</div>
+            <div class="status-badge" id="status-3">DISCONNECTED</div>
+        </div>
+    </div>
+    <!-- XGBoost Output (Highlighted) -->
+    <div class="col">
+        <div class="sensor-card h-100 xgb-highlight shadow" id="xgb-card">
+            <div class="sensor-icon shadow-sm" style="background:#ffc107; color:white;" id="xgb-icon">🧠</div>
+            <div class="sensor-title text-dark">Primary ML Output (XGBoost)</div>
+            <div class="sensor-val xgb-text" id="val-xgb">--</div>
+            <div class="status-badge bg-warning text-dark" id="status-4">PENDING</div>
+        </div>
+    </div>
+</div>
+
+<!-- HISTORY TABLE -->
+<h5 class="fw-bold text-secondary mb-3">Prediction History</h5>
+<div class="table-container shadow-sm bg-white rounded-4 p-3" style="max-height: 500px; overflow-y: auto;">
+    <table class="table table-hover text-center align-middle mb-0">
+        <thead class="table-light sticky-top shadow-sm">
+            <tr>
+                <th class="py-3">Time</th>
+                <th class="py-3">Accel (X,Y,Z)</th>
+                <th class="py-3">Gyro (X,Y,Z)</th>
+                <th class="py-3">Vibe / EMG</th>
+                <th class="py-3 text-secondary">RF Output</th>
+                <th class="py-3 text-warning fw-bold fs-6 bg-light" style="color: #d39e00 !important;">XGB Output</th>
+                <th class="py-3 text-secondary">CNN Output</th>
+            </tr>
+        </thead>
+        <tbody id="dataTableBody">
+            <!-- Data will appear here -->
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    let fetchInterval;
+    let isRunning = false;
+
+    function setBadges(state) {
+        for(let i=1; i<=4; i++) {
+            let badge = document.getElementById("status-" + i);
+            if(state === "live") {
+                badge.innerText = "LIVE";
+                badge.className = "status-badge status-live";
+                if(i===4) badge.className = "status-badge bg-success"; // Make XGB live badge green
+            } else {
+                badge.innerText = i===4 ? "PENDING" : "DISCONNECTED";
+                badge.className = i===4 ? "status-badge bg-warning text-dark" : "status-badge bg-secondary";
+            }
+        }
+    }
+
+    function togglePrediction() {
+        const btn = document.getElementById("toggleBtn");
+        
+        if (isRunning) {
+            clearInterval(fetchInterval);
+            btn.innerText = "Start Monitoring";
+            btn.classList.replace("btn-danger", "btn-warning");
+            btn.classList.add("text-dark");
+            setBadges("stopped");
+            isRunning = false;
+        } else {
+            fetchData(); 
+            fetchInterval = setInterval(fetchData, 3000); 
+            btn.innerText = "Stop Monitoring";
+            btn.classList.replace("btn-warning", "btn-danger");
+            btn.classList.remove("text-dark");
+            setBadges("live");
+            isRunning = true;
+        }
+    }
+
+    function fetchData() {
+        fetch("/live_prediction")
+        .then(response => response.json())
+        .then(data => {
+            if(data.status === "success") {
+                const timeStr = new Date().toLocaleTimeString();
+                
+                // --- Top Cards Update ---
+                document.getElementById("val-accel").innerText = `${data.AX.toFixed(2)}, ${data.AY.toFixed(2)}, ${data.AZ.toFixed(2)}`;
+                document.getElementById("val-gyro").innerText = `${data.GX.toFixed(2)}, ${data.GY.toFixed(2)}, ${data.GZ.toFixed(2)}`;
+                document.getElementById("val-vibe-emg").innerText = `${data.VIBE.toFixed(2)} / ${data.EMG.toFixed(2)}`;
+                
+                const xgbValEl = document.getElementById("val-xgb");
+                const xgbCard = document.getElementById("xgb-card");
+                const xgbIcon = document.getElementById("xgb-icon");
+                
+                xgbValEl.innerText = data.xgb_prediction;
+                
+                // Dynamic Card Styling based on Normal vs Abnormal
+                if(data.xgb_prediction.toLowerCase() === "normal") {
+                    xgbCard.style.border = "2px solid #198754"; // Green border
+                    xgbCard.style.backgroundColor = "#f8fff9";
+                    xgbValEl.style.color = "#198754";
+                    xgbIcon.style.backgroundColor = "#198754";
+                } else {
+                    xgbCard.style.border = "2px solid #dc3545"; // Red border
+                    xgbCard.style.backgroundColor = "#fff5f5";
+                    xgbValEl.style.color = "#dc3545";
+                    xgbIcon.style.backgroundColor = "#dc3545";
+                }
+
+                // --- History Table Row Creation ---
+                const tbody = document.getElementById("dataTableBody");
+                
+                // Color Logic: If it's strictly "Normal" make it green, otherwise red.
+                const isRfNormal = data.rf_prediction.toLowerCase() === "normal";
+                const rfColor = isRfNormal ? "text-success" : "text-danger fw-bold";
+                
+                const isXgbNormal = data.xgb_prediction.toLowerCase() === "normal";
+                const xgbColor = isXgbNormal ? "text-success" : "text-danger";
+                const xgbHighlightBorder = isXgbNormal ? "border-success" : "border-danger";
+                
+                const isCnnNormal = data.cnn_prediction.toLowerCase() === "normal";
+                const cnnColor = isCnnNormal ? "text-success" : "text-danger fw-bold";
+                
+                // XGBoost Table Styling (Big and Bold)
+                const xgbCell = `<td class="${xgbColor} fs-5 fw-bold bg-light border-start border-end ${xgbHighlightBorder} shadow-sm">${data.xgb_prediction}</td>`;
+
+                const row = `<tr>
+                    <td class="text-muted fw-bold">${timeStr}</td>
+                    <td>${data.AX.toFixed(2)}, ${data.AY.toFixed(2)}, ${data.AZ.toFixed(2)}</td>
+                    <td>${data.GX.toFixed(2)}, ${data.GY.toFixed(2)}, ${data.GZ.toFixed(2)}</td>
+                    <td>${data.VIBE.toFixed(2)} / ${data.EMG.toFixed(2)}</td>
+                    <td class="${rfColor}">${data.rf_prediction}</td>
+                    ${xgbCell}
+                    <td class="${cnnColor}">${data.cnn_prediction}</td>
+                </tr>`;
+                
+                tbody.insertAdjacentHTML('afterbegin', row);
+            }
+        });
+    }
+
+    function clearData() {
+        if(confirm("Are you sure you want to clear all fetched data for this session?")) {
+            fetch("/clear_patient_data", { method: 'POST' })
+            .then(res => res.json())
+            .then(data => {
+                if(data.status === "success") {
+                    document.getElementById("dataTableBody").innerHTML = "";
+                    document.getElementById("val-accel").innerText = "--";
+                    document.getElementById("val-gyro").innerText = "--";
+                    document.getElementById("val-vibe-emg").innerText = "--";
+                    document.getElementById("val-xgb").innerText = "--";
+                    
+                    // Reset card styling to default warning/yellow
+                    document.getElementById("xgb-card").style.border = "2px solid #ffc107";
+                    document.getElementById("xgb-card").style.backgroundColor = "#fffbe6";
+                    document.getElementById("val-xgb").style.color = "#d39e00";
+                    document.getElementById("xgb-icon").style.backgroundColor = "#ffc107";
+                }
+            });
+        }
+    }
+</script>
+{% endblock %}

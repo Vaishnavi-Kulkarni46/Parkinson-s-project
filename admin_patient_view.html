@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Top Navigation -->
+<div class="mb-4">
+    <a href="/admin_dashboard" class="btn btn-outline-secondary btn-sm shadow-sm rounded-pill px-3 fw-bold">
+        &larr; Back to Dashboard
+    </a>
+</div>
+
+<!-- Modern Patient Profile Card -->
+<div class="card border-0 shadow-sm rounded-4 mb-5" style="border-left: 6px solid #0d6efd !important;">
+    <div class="card-body p-4">
+        <div class="row align-items-center">
+            <!-- Left Side: Name & Demographics -->
+            <div class="col-md-7 mb-3 mb-md-0">
+                <div class="d-flex align-items-center mb-2">
+                    <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex justify-content-center align-items-center me-3" style="width: 55px; height: 55px;">
+                        <span class="fs-3">👤</span>
+                    </div>
+                    <h2 class="fw-bold text-dark mb-0">{{ patient.name }}</h2>
+                </div>
+                <div class="ms-5 ps-3">
+                    <span class="badge bg-secondary rounded-pill px-3 py-2 me-2 shadow-sm">Age: {{ patient.age }}</span>
+                    <span class="badge bg-info text-dark rounded-pill px-3 py-2 shadow-sm">Gender: {{ patient.gender }}</span>
+                </div>
+            </div>
+            
+            <!-- Right Side: Contact Info -->
+            <div class="col-md-5 text-md-end border-start-md ps-md-4">
+                <div class="mb-3">
+                    <span class="text-muted small fw-bold text-uppercase tracking-wide">📞 Mobile Number</span><br>
+                    <span class="fs-5 fw-semibold text-dark">{{ patient.mobile }}</span>
+                </div>
+                <div>
+                    <span class="text-muted small fw-bold text-uppercase tracking-wide">✉️ Email Address</span><br>
+                    <span class="fs-6 fw-semibold text-primary">{{ patient.email }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- History Table Section -->
+<div class="d-flex justify-content-between align-items-end mb-3">
+    <h4 class="fw-bold text-secondary mb-0">Historical Sensor & Prediction Data</h4>
+</div>
+
+<div class="table-container shadow-sm bg-white rounded-4 p-3" style="max-height: 500px; overflow-y: auto;">
+    <table class="table table-hover text-center align-middle mb-0">
+        <thead class="table-light sticky-top shadow-sm">
+            <tr>
+                <th class="py-3">Timestamp</th>
+                <th class="py-3">Accel (X,Y,Z)</th>
+                <th class="py-3">Vibe / EMG</th>
+                <th class="py-3 text-secondary">RF Output</th>
+                <th class="py-3 text-warning fw-bold bg-light">XGB Output</th>
+                <th class="py-3 text-secondary">CNN Output</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in history %}
+            <tr>
+                <td class="text-muted fw-bold small">{{ h.created_at }}</td>
+                <td>{{ "%.2f"|format(h.ax) }}, {{ "%.2f"|format(h.ay) }}, {{ "%.2f"|format(h.az) }}</td>
+                <td>{{ "%.2f"|format(h.vibration) }} / {{ "%.2f"|format(h.emg) }}</td>
+                
+                <!-- RF Output (Stored as "-" based on previous logic) -->
+                <td class="text-secondary">{{ h.rf_prediction }}</td>
+                
+                <!-- Highlighted XGBoost Output -->
+                <td class="fs-6 fw-bold bg-light border-start border-end border-warning shadow-sm 
+                    {% if 'severe' in h.xgb_prediction|lower %} text-danger {% else %} text-success {% endif %}">
+                    {{ h.xgb_prediction }}
+                </td>
+                
+                <!-- CNN Output (Stored as "-" based on previous logic) -->
+                <td class="text-secondary">{{ h.cnn_prediction }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-muted py-5 fs-5">
+                    📭 No sensor data has been recorded for this patient yet.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+    /* Responsive border for the contact info section */
+    @media (min-width: 768px) {
+        .border-start-md { border-left: 2px solid #f0f2f5; }
+    }
+    .tracking-wide { letter-spacing: 1px; }
+</style>
+{% endblock %}

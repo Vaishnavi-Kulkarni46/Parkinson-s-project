@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Hero Section -->
+<div class="row justify-content-center text-center mt-5 mb-5">
+    <div class="col-lg-8 col-md-10">
+        <div class="p-5 rounded-4 shadow-sm" style="background: linear-gradient(135deg, #e0ebff 0%, #f4f9f9 100%); border: 1px solid #d1e3ff;">
+            <h1 class="display-4 fw-bold text-primary mb-3">Welcome to NeuroHelp</h1>
+            <p class="lead mb-4 text-secondary">Advanced ML-based analysis for continuous tremor monitoring and immediate emergency alerting.</p>
+            <a href="/patient_details" class="btn btn-primary btn-lg px-5 py-3 shadow-sm rounded-pill fw-bold">Start Prediction Session</a>
+        </div>
+    </div>
+</div>
+
+<!-- Project Details Section -->
+<div class="row g-4 mt-2 mb-5">
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4 rounded-4" style="background-color: #ffffff; border-top: 4px solid #0d6efd !important;">
+            <div class="mb-3">
+                <span class="fs-1">⏱️</span>
+            </div>
+            <h5 class="fw-bold text-primary mb-3">Real-Time Tracking</h5>
+            <p class="text-muted mb-0 text-start">Continuously fetches live hardware sensor data (Accelerometer, Gyroscope, EMG, Vibration) every 3 seconds for precise, uninterrupted patient monitoring.</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4 rounded-4" style="background-color: #ffffff; border-top: 4px solid #198754 !important;">
+            <div class="mb-3">
+                <span class="fs-1">🧠</span>
+            </div>
+            <h5 class="fw-bold text-success mb-3">Tri-Model ML Engine</h5>
+            <p class="text-muted mb-0 text-start">Evaluates streaming data simultaneously across Random Forest, XGBoost, and 1D-CNN deep learning algorithms to ensure maximum diagnostic accuracy.</p>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card h-100 border-0 shadow-sm text-center p-4 rounded-4" style="background-color: #ffffff; border-top: 4px solid #dc3545 !important;">
+            <div class="mb-3">
+                <span class="fs-1">🚨</span>
+            </div>
+            <h5 class="fw-bold text-danger mb-3">Automated Alerts</h5>
+            <p class="text-muted mb-0 text-start">Instantly triggers secure email notifications to registered caretakers and medical staff the moment "Severe" tremor patterns are detected.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

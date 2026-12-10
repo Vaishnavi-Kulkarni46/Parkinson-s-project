@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<style>
+    .custom-list-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f0f2f5;
+        background: transparent;
+    }
+    .custom-list-item:last-child {
+        border-bottom: none;
+    }
+    .icon-bullet {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        margin-right: 12px;
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="container mt-2">
+    <!-- Hero Section -->
+    <div class="row text-center mb-5 pt-3">
+        <div class="col-12">
+            <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary rounded-circle mb-3 shadow-sm" style="width: 70px; height: 70px;">
+                <span class="fs-1">ℹ️</span>
+            </div>
+            <h1 class="display-5 fw-bold text-dark">About <span class="text-primary">NeuroHelp</span></h1>
+            <p class="lead text-secondary mt-2">Advanced Machine Learning for Continuous Tremor Monitoring</p>
+        </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+        <!-- Project Overview -->
+        <div class="col-md-12">
+            <div class="card p-4 p-md-5 shadow-sm border-0 bg-white rounded-4" style="border-left: 6px solid #0d6efd !important;">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="fs-3 me-3">🎯</span>
+                    <h3 class="fw-bold text-dark mb-0">Project Overview</h3>
+                </div>
+                <p class="text-muted fs-5 lh-base mb-0 ps-md-5">
+                    NeuroHelp is a real-time monitoring system designed to detect and classify tremors in patients using advanced Internet of Things (IoT) hardware and Machine Learning. By analyzing continuous streams of sensor data, the system classifies tremor severity and immediately alerts caretakers or medical professionals via automated email if critical conditions are met.
+                </p>
+            </div>
+        </div>
+
+        <!-- Hardware & Sensors -->
+        <div class="col-md-6">
+            <div class="card p-4 p-xl-5 shadow-sm border-0 h-100 bg-white rounded-4" style="border-top: 5px solid #0dcaf0 !important;">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="fs-3 me-2">📡</span>
+                    <h4 class="fw-bold text-dark mb-0">Sensor Integration</h4>
+                </div>
+                <p class="text-muted mb-4">The hardware API continuously fetches data every 3 seconds from multiple physiological and motion sensors:</p>
+                
+                <ul class="list-unstyled mb-0">
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-info bg-opacity-10 text-info mt-1">X</span>
+                        <div><strong>Accelerometer:</strong> Measures the physical acceleration of the limb across X, Y, and Z axes.</div>
+                    </li>
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-info bg-opacity-10 text-info mt-1">G</span>
+                        <div><strong>Gyroscope:</strong> Captures rotational motion and sudden orientation changes.</div>
+                    </li>
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-info bg-opacity-10 text-info mt-1">V</span>
+                        <div><strong>Vibration Sensor:</strong> Detects micro-movements and high-frequency oscillations.</div>
+                    </li>
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-info bg-opacity-10 text-info mt-1">E</span>
+                        <div><strong>EMG Sensor:</strong> Records electromyography data to measure muscle electrical activity.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ML Models -->
+        <div class="col-md-6">
+            <div class="card p-4 p-xl-5 shadow-sm border-0 h-100 bg-white rounded-4" style="border-top: 5px solid #6f42c1 !important;">
+                <div class="d-flex align-items-center mb-4">
+                    <span class="fs-3 me-2">🧠</span>
+                    <h4 class="fw-bold text-dark mb-0">Machine Learning Engine</h4>
+                </div>
+                <p class="text-muted mb-4">To ensure high accuracy, the system evaluates live data against three distinct algorithms simultaneously:</p>
+                
+                <ul class="list-unstyled mb-0">
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-purple bg-opacity-10 text-secondary mt-1" style="background:#e2d9f3; color:#6f42c1;">1</span>
+                        <div><strong>Random Forest:</strong> An ensemble method using multiple decision trees for robust baseline classification.</div>
+                    </li>
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-warning bg-opacity-25 text-dark mt-1 fw-bold border border-warning">2</span>
+                        <div>
+                            <strong class="text-dark">XGBoost (Primary Engine):</strong> 
+                            <span class="badge bg-warning text-dark ms-1 rounded-pill">Highest Accuracy</span><br>
+                            An optimized gradient boosting framework known for maximum execution speed and superior predictive performance.
+                        </div>
+                    </li>
+                    <li class="custom-list-item d-flex align-items-start">
+                        <span class="icon-bullet bg-purple bg-opacity-10 text-secondary mt-1" style="background:#e2d9f3; color:#6f42c1;">3</span>
+                        <div><strong>1D-CNN (Deep Learning):</strong> A neural network specifically structured to extract complex features from sequential sensor data arrays.</div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert System -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card p-4 p-md-5 shadow-sm border-0 text-center rounded-4" style="background-color: #fff5f5; border: 2px dashed #dc3545 !important;">
+                <div class="mb-3">
+                    <span class="fs-1">🚨</span>
+                </div>
+                <h4 class="text-danger fw-bold mb-3">Emergency Notification Protocol</h4>
+                <p class="text-dark fs-5 mb-0 px-md-5 mx-md-5">
+                    If the primary XGBoost model detects a <strong class="badge bg-danger rounded-pill px-3 py-2 mx-1 fs-6">Severe</strong> tremor state, the system automatically triggers a secure SMTP protocol to instantly notify registered emergency contacts via email with full sensor readings, bypassing manual delays.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
